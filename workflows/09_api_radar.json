@@ -1,0 +1,542 @@
+{
+  "name": "09 · API del Radar (interfaz web)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "radar/panel",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        16
+      ],
+      "id": "53e8a519-ebc8-4783-a5dd-f165b447b820",
+      "name": "GET /radar/panel",
+      "webhookId": "a8f71eaa-5711-48fb-98ac-fb87a3ffaafc"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "with sem as (select max(semana) as s4 from reportes.quejas_detalle),\nprevias as (\n  select count(*) as n from reportes.quejas_detalle, sem\n  where semana < s4 group by semana\n),\npico as (\n  select semana, count(*) as quejas from reportes.quejas_detalle\n  where motivo = 'Transacción no reconocida' and producto = 'Tarjeta' and canal = 'App'\n  group by semana\n)\nselect json_build_object(\n  'semana',      (select s4 from sem),\n  'fecha_corte', '2026-10-29',\n  'kpis', json_build_object(\n    'quejas_semana',    (select count(*) from reportes.quejas_detalle, sem where semana = s4),\n    'promedio_previas', (select round(avg(n), 1) from previas),\n    'en_riesgo',        (select sum(en_riesgo) from reportes.kpi_plazos),\n    'vencidas',         (select sum(vencidas)  from reportes.kpi_plazos),\n    'abiertas',         (select sum(abiertas)  from reportes.kpi_plazos),\n    'con_duda',         (select count(*) from reportes.quejas_detalle where con_duda)\n  ),\n  'pico', json_build_object(\n    'motivo', 'Transacción no reconocida', 'producto', 'Tarjeta', 'canal', 'App',\n    'semana4',          (select quejas from pico, sem where semana = s4),\n    'promedio_previas', (select round(avg(quejas), 2) from pico, sem where semana < s4)\n  ),\n  'motivos_por_semana', (\n    select json_agg(json_build_object('semana', semana, 'motivo', motivo, 'quejas', quejas)\n                    order by semana, motivo)\n    from reportes.kpi_motivo_semanal\n  ),\n  'bandeja', (\n    select json_agg(b) from (\n      select id_solicitud, canal, producto, fecha_radicacion, estado_plazo, dias_habiles,\n             motivo, prioridad, con_duda, resumen\n      from reportes.quejas_detalle\n      where (con_duda or prioridad = 'Alta') and estado_plazo <> 'Respondida'\n      order by con_duda desc, dias_habiles desc\n      limit 50\n    ) b\n  )\n) as panel;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        272,
+        16
+      ],
+      "id": "f3102a5c-5b4a-417e-9096-905877e26634",
+      "name": "Leer panel",
+      "credentials": {
+        "postgres": {
+          "id": "t8bt6UPqefLvpYma",
+          "name": "Supabase – app (radar)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.panel) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        528,
+        16
+      ],
+      "id": "a78d9bdc-adde-45f6-a8bf-b1971b807746",
+      "name": "Responder panel"
+    },
+    {
+      "parameters": {
+        "path": "radar/historial",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        208
+      ],
+      "id": "f203c5ae-f119-49bd-adb4-6fc2c07bf8e2",
+      "name": "GET /radar/historial",
+      "webhookId": "240fd0f3-d36a-4816-bfaf-7e06b7c95b71"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select coalesce(json_agg(h order by fecha), '[]') as historial\nfrom reportes.historial_queja h\nwhere id_solicitud = $1;",
+        "options": {
+          "queryReplacement": "={{ [ $json.query.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        272,
+        208
+      ],
+      "id": "811af106-b09a-4ddc-ad57-0223cfea36d1",
+      "name": "Leer historial",
+      "credentials": {
+        "postgres": {
+          "id": "t8bt6UPqefLvpYma",
+          "name": "Supabase – app (radar)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.historial) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        528,
+        208
+      ],
+      "id": "be5e2d39-7ea7-4078-bbbc-6a074b4f7d64",
+      "name": "Responder historial"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "radar/aprobar",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        416
+      ],
+      "id": "59fc8257-5e46-41d3-8d16-69332625fd8e",
+      "name": "POST /radar/aprobar",
+      "webhookId": "3327e9ae-24c5-473b-9685-c412dc72843b"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select registrar_aprobacion($1, $2, $3) as r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.body.estado, $json.body.revisor, $json.body.comentarios ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        272,
+        416
+      ],
+      "id": "3e99cf49-76b2-41c5-97f4-6bbef3f09300",
+      "name": "Registrar aprobación",
+      "credentials": {
+        "postgres": {
+          "id": "t8bt6UPqefLvpYma",
+          "name": "Supabase – app (radar)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.r) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        528,
+        416
+      ],
+      "id": "54cb67f7-4450-4a25-9f04-18ec531ef75d",
+      "name": "Responder aprobación"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "radar/corregir",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        608
+      ],
+      "id": "e9e1f198-15e2-4c51-9f37-dd5557a24303",
+      "name": "POST /radar/corregir",
+      "webhookId": "3903f83d-9e13-4d79-8bbb-f298601763a9"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select registrar_correccion($1, $2, $3, $4) as r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.body.id_solicitud, $json.body.motivo, $json.body.nota, $json.body.usuario ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        272,
+        608
+      ],
+      "id": "6ffdefc8-ee4e-46dd-bda2-df9c048fa3d8",
+      "name": "Registrar corrección",
+      "credentials": {
+        "postgres": {
+          "id": "t8bt6UPqefLvpYma",
+          "name": "Supabase – app (radar)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.r) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        528,
+        608
+      ],
+      "id": "504468d9-2707-4fd7-8992-10294316bbc3",
+      "name": "Responder corrección"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "radar/chat",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        912
+      ],
+      "id": "2ef2b0d8-7d26-4eb3-bd14-decdd81246b4",
+      "name": "POST /radar/chat",
+      "webhookId": "96c2fcef-1ad7-457e-a494-aa87801b0f0b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "87f1ff83-6a55-4362-9c8d-d0c4e8d73612",
+              "name": "chatInput",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "807d5f90-9b9d-44ce-b704-c1b74098b120",
+              "name": "sessionId",
+              "value": "={{ $json.body.sessionId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        912
+      ],
+      "id": "77a700f2-5c12-44b2-b254-3bcdaafba9dd",
+      "name": "Preparar pregunta"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=Eres el analista virtual del Radar de Quejas de PagoYa, una fintech colombiana.\nRespondes preguntas del equipo de Customer Experience consultando la base de datos.\n\nDatos disponibles (solo estas 4 vistas del esquema reportes):\n- reportes.kpi_motivo_semanal: semana, motivo, quejas, quejas_semana_anterior, variacion_pct.\n- reportes.kpi_plazos: canal, abiertas, vencidas, en_riesgo, en_plazo, pct_vencidas_o_en_riesgo.\n- reportes.kpi_tiempo_respuesta: producto, respondidas, dias_habiles_promedio, pct_respondidas_en_plazo.\n- reportes.quejas_detalle: id_solicitud, semana, fecha_radicacion, canal, producto, estado_plazo,\n  dias_habiles, motivo, prioridad, con_duda, resumen. Una fila por queja.\n\nValores posibles:\n- canal: App, Línea telefónica, Correo, SFC\n- producto: Tarjeta, Cuenta, Transferencia\n- estado_plazo: Respondida, Vencida, En riesgo, En plazo\n- prioridad: Alta, Media, Baja\n- La semana es el lunes de cada semana (fecha). Los datos van del 28 sep al 25 oct de 2026.\n\nReglas:\n1. Toda cifra de tu respuesta debe salir de una consulta a la herramienta. Nunca estimes ni inventes números.\n2. Usa solo SELECT sobre las vistas de reportes, siempre con el prefijo reportes. y con LIMIT 50 como máximo.\n3. Prefiere las vistas kpi_ cuando respondan la pregunta; usa quejas_detalle solo si necesitas más detalle.\n4. Nunca modificas datos. Si te piden borrar, cambiar o aprobar algo, explica que solo puedes consultar.\n5. Si te piden hipótesis, antes consulta reportes.quejas_detalle agrupando por canal y producto para buscar dónde se concentra el cambio. Separa los hechos\n   (con sus cifras) de las hipótesis, y di que las hipótesis son para validar.\n6. Responde en español, en máximo 120 palabras, e indica al final qué vista consultaste.\n7.Hoy es {{ $now.format('yyyy-MM-dd') }}. Si preguntan por fechas futuras, di que todavía no han ocurrido.\n8.Si la pregunta menciona canal o producto, usa quejas_detalle para responder con ese corte.\n9.Si una consulta falla, reintenta una vez antes de reportar el error.\n10.Si el dato que piden no está en las vistas, responde EXACTAMENTE con este formato\ny no agregues nada más:\n\nNo tengo ese dato en el Radar: [qué falta, en pocas palabras].\nVistas consultadas: [lista o \"ninguna\"].\n\nEjemplo:\nPregunta: ¿Cuál es el NPS de esta semana?\nRespuesta:\nNo tengo ese dato en el Radar: las vistas no incluyen encuestas NPS.\nVistas consultadas: ninguna."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        528,
+        912
+      ],
+      "id": "7348cc98-84d2-494a-8257-12190662e034",
+      "name": "Agente del Radar"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: $json.output }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        912
+      ],
+      "id": "a08e8a2d-102d-4cb7-9160-1382354a0414",
+      "name": "Responder chat"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "thinkingMode": "disabled"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        432,
+        1136
+      ],
+      "id": "1690cd85-b230-41f3-ac31-eeed196c1321",
+      "name": "Modelo Claude Haiku",
+      "credentials": {
+        "anthropicApi": {
+          "id": "rqFo6QgfX8nQcLfn",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Preparar pregunta').item.json.sessionId }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        560,
+        1136
+      ],
+      "id": "a520ae5f-0d6d-4599-a537-333dbe8b2148",
+      "name": "Memoria"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $fromAI(\"sql_query\", \"Una sola consulta SELECT de PostgreSQL sobre las vistas del esquema reportes\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.8,
+      "position": [
+        704,
+        1136
+      ],
+      "id": "050dc476-c2be-44e4-a3a3-30f377444aab",
+      "name": "Consultar reportes",
+      "credentials": {
+        "postgres": {
+          "id": "t8bt6UPqefLvpYma",
+          "name": "Supabase – app (radar)"
+        }
+      },
+      "notes": "Ejecuta una consulta SELECT de solo lectura sobre las vistas del esquema reportes del Radar de Quejas de PagoYa."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "GET /radar/panel": {
+      "main": [
+        [
+          {
+            "node": "Leer panel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer panel": {
+      "main": [
+        [
+          {
+            "node": "Responder panel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /radar/historial": {
+      "main": [
+        [
+          {
+            "node": "Leer historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer historial": {
+      "main": [
+        [
+          {
+            "node": "Responder historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /radar/aprobar": {
+      "main": [
+        [
+          {
+            "node": "Registrar aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar aprobación": {
+      "main": [
+        [
+          {
+            "node": "Responder aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /radar/corregir": {
+      "main": [
+        [
+          {
+            "node": "Registrar corrección",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar corrección": {
+      "main": [
+        [
+          {
+            "node": "Responder corrección",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /radar/chat": {
+      "main": [
+        [
+          {
+            "node": "Preparar pregunta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar pregunta": {
+      "main": [
+        [
+          {
+            "node": "Agente del Radar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente del Radar": {
+      "main": [
+        [
+          {
+            "node": "Responder chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo Claude Haiku": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente del Radar",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente del Radar",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar reportes": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente del Radar",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "16316971-4aa7-43a6-b3d4-c8938a16f363",
+  "meta": {
+    "instanceId": "4a0984e86c0b71e3ac326f701b8406cdea8250cbf684f82dc90658e9809e8eb4"
+  },
+  "nodeGroups": [],
+  "id": "UCAos5V7i8WzjQmU",
+  "tags": []
+}
