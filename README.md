@@ -44,7 +44,7 @@ que lo vea. [Diccionario de datos](data/diccionario_datos.md)
   - Clasificador idempotente que lee y escribe en la base (96,8 % en 250 quejas)
   - Agente text-to-SQL de solo lectura, con seguridad probada en dos capas
   - Principios de UX para IA y auditoría del Radar ([ver](docs/principios_ux.md))
-  - [x] Semana 4: wireframes ([ver](docs/wireframes/sistema_diseno.md)) e interfaz web: panel, bandeja de revisión con corrección auditada y chat con el agente ([capturas](docs/capturas/))
+- [x]Semana 4: wireframes ([ver](docs/wireframes/sistema_diseno.md)) e interfaz web: panel, bandeja de revisión con corrección auditada y chat con el agente ([capturas](docs/capturas/))
 - [ ] Semana 4: dashboard y video demo
 
 ## Seguridad del agente
