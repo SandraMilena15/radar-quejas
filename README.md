@@ -44,9 +44,8 @@ que lo vea. [Diccionario de datos](data/diccionario_datos.md)
   - Clasificador idempotente que lee y escribe en la base (96,8 % en 250 quejas)
   - Agente text-to-SQL de solo lectura, con seguridad probada en dos capas
   - Principios de UX para IA y auditoría del Radar ([ver](docs/principios_ux.md))
-- [ ] Semana 4: interfaz, dashboard y video demo
-  - Wireframes del panel y de la bandeja de revisión ([ver](docs/wireframes/sistema_diseno.md))
-  - ![Panel semanal del Radar](docs/wireframes/panel_semanal.png)
+  - [x] Semana 4: wireframes ([ver](docs/wireframes/sistema_diseno.md)) e interfaz web: panel, bandeja de revisión con corrección auditada y chat con el agente ([capturas](docs/capturas/))
+- [ ] Semana 4: dashboard y video demo
 
 ## Seguridad del agente
 | Prueba | Resultado |
@@ -60,6 +59,18 @@ que lo vea. [Diccionario de datos](data/diccionario_datos.md)
   generó el dataset, no un comportamiento real.
 - La conexión local de n8n a Supabase omite la verificación del certificado SSL.
 - El enmascaramiento de datos sensibles antes de la IA aún no está construido.
+- Los webhooks de la interfaz no tienen autenticación: funciona solo en local (localhost).
+
+## Interfaz web
+La página (`app/`) no se conecta a la base: llama a webhooks de n8n (flujo 09),
+que usan un usuario con mínimo privilegio (`app_radar`). Ese usuario lee las vistas
+de reportes y solo puede ejecutar dos funciones: registrar una aprobación y registrar
+una corrección. Cada corrección guarda la clasificación original de la IA y la de la
+persona, con usuario y fecha.
+
+**Prueba de punta a punta:** al corregir una clasificación en la bandeja, el pico
+pasó de +61,4 % a +62,5 %. El panel se recalcula con la decisión humana, y la
+sugerencia original de la IA queda en el historial.
 
 ## Flujos
 | Archivo | Qué hace |
