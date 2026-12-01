@@ -1,0 +1,308 @@
+{
+  "semana": "2026-10-19",
+  "fecha_corte": "2026-10-29",
+  "kpis": {
+    "quejas_semana": 527,
+    "promedio_previas": 491.0,
+    "en_riesgo": 88,
+    "vencidas": 435,
+    "abiertas": 600,
+    "con_duda": 202
+  },
+  "pico": {
+    "motivo": "Transacción no reconocida",
+    "producto": "Tarjeta",
+    "canal": "App",
+    "semana4": 76,
+    "promedio_previas": 47.33
+  },
+  "motivos_por_semana": [
+    {
+      "semana": "2026-09-28",
+      "motivo": "Cobro de comisiones",
+      "quejas": 78
+    },
+    {
+      "semana": "2026-09-28",
+      "motivo": "Demora en atención",
+      "quejas": 75
+    },
+    {
+      "semana": "2026-09-28",
+      "motivo": "Falla en app o canal digital",
+      "quejas": 38
+    },
+    {
+      "semana": "2026-09-28",
+      "motivo": "Otro",
+      "quejas": 48
+    },
+    {
+      "semana": "2026-09-28",
+      "motivo": "Sin clasificar",
+      "quejas": 29
+    },
+    {
+      "semana": "2026-09-28",
+      "motivo": "Transacción mal aplicada",
+      "quejas": 58
+    },
+    {
+      "semana": "2026-09-28",
+      "motivo": "Transacción no reconocida",
+      "quejas": 189
+    },
+    {
+      "semana": "2026-10-05",
+      "motivo": "Cobro de comisiones",
+      "quejas": 70
+    },
+    {
+      "semana": "2026-10-05",
+      "motivo": "Demora en atención",
+      "quejas": 88
+    },
+    {
+      "semana": "2026-10-05",
+      "motivo": "Falla en app o canal digital",
+      "quejas": 38
+    },
+    {
+      "semana": "2026-10-05",
+      "motivo": "Otro",
+      "quejas": 58
+    },
+    {
+      "semana": "2026-10-05",
+      "motivo": "Sin clasificar",
+      "quejas": 18
+    },
+    {
+      "semana": "2026-10-05",
+      "motivo": "Transacción mal aplicada",
+      "quejas": 40
+    },
+    {
+      "semana": "2026-10-05",
+      "motivo": "Transacción no reconocida",
+      "quejas": 198
+    },
+    {
+      "semana": "2026-10-12",
+      "motivo": "Cobro de comisiones",
+      "quejas": 67
+    },
+    {
+      "semana": "2026-10-12",
+      "motivo": "Demora en atención",
+      "quejas": 56
+    },
+    {
+      "semana": "2026-10-12",
+      "motivo": "Falla en app o canal digital",
+      "quejas": 36
+    },
+    {
+      "semana": "2026-10-12",
+      "motivo": "Otro",
+      "quejas": 43
+    },
+    {
+      "semana": "2026-10-12",
+      "motivo": "Sin clasificar",
+      "quejas": 22
+    },
+    {
+      "semana": "2026-10-12",
+      "motivo": "Transacción mal aplicada",
+      "quejas": 39
+    },
+    {
+      "semana": "2026-10-12",
+      "motivo": "Transacción no reconocida",
+      "quejas": 185
+    },
+    {
+      "semana": "2026-10-19",
+      "motivo": "Cobro de comisiones",
+      "quejas": 85
+    },
+    {
+      "semana": "2026-10-19",
+      "motivo": "Demora en atención",
+      "quejas": 60
+    },
+    {
+      "semana": "2026-10-19",
+      "motivo": "Falla en app o canal digital",
+      "quejas": 48
+    },
+    {
+      "semana": "2026-10-19",
+      "motivo": "Otro",
+      "quejas": 52
+    },
+    {
+      "semana": "2026-10-19",
+      "motivo": "Sin clasificar",
+      "quejas": 31
+    },
+    {
+      "semana": "2026-10-19",
+      "motivo": "Transacción mal aplicada",
+      "quejas": 43
+    },
+    {
+      "semana": "2026-10-19",
+      "motivo": "Transacción no reconocida",
+      "quejas": 208
+    }
+  ],
+  "bandeja": [
+    {
+      "id_solicitud": "Q01963",
+      "canal": "App",
+      "producto": "Cuenta",
+      "fecha_radicacion": "2026-09-28",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 22,
+      "motivo": "Cobro de comisiones",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "Reclama una cuota de manejo que considera indebida."
+    },
+    {
+      "id_solicitud": "Q01672",
+      "canal": "SFC",
+      "producto": "Transferencia",
+      "fecha_radicacion": "2026-09-28",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 22,
+      "motivo": "Cobro de comisiones",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "Reclama una cuota de manejo que considera indebida."
+    },
+    {
+      "id_solicitud": "Q01699",
+      "canal": "Línea telefónica",
+      "producto": "Tarjeta",
+      "fecha_radicacion": "2026-09-28",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 22,
+      "motivo": "Demora en atención",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "Lleva varios días sin respuesta a su solicitud."
+    },
+    {
+      "id_solicitud": "Q01630",
+      "canal": "SFC",
+      "producto": "Tarjeta",
+      "fecha_radicacion": "2026-09-28",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 22,
+      "motivo": "Falla en app o canal digital",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "No puede ingresar a la app desde la actualización."
+    },
+    {
+      "id_solicitud": "Q01354",
+      "canal": "App",
+      "producto": "Cuenta",
+      "fecha_radicacion": "2026-09-28",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 22,
+      "motivo": "Transacción no reconocida",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "El cliente reporta un cobro con tarjeta que no reconoce."
+    },
+    {
+      "id_solicitud": "Q01981",
+      "canal": "Línea telefónica",
+      "producto": "Tarjeta",
+      "fecha_radicacion": "2026-09-29",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 21,
+      "motivo": "Transacción no reconocida",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "El cliente reporta un cobro con tarjeta que no reconoce."
+    },
+    {
+      "id_solicitud": "Q01874",
+      "canal": "App",
+      "producto": "Tarjeta",
+      "fecha_radicacion": "2026-09-29",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 21,
+      "motivo": "Transacción mal aplicada",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "Hizo una transferencia y el dinero no llegó al destino."
+    },
+    {
+      "id_solicitud": "Q01121",
+      "canal": "App",
+      "producto": "Cuenta",
+      "fecha_radicacion": "2026-09-29",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 21,
+      "motivo": "Transacción mal aplicada",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "Hizo una transferencia y el dinero no llegó al destino."
+    },
+    {
+      "id_solicitud": "Q01904",
+      "canal": "SFC",
+      "producto": "Cuenta",
+      "fecha_radicacion": "2026-09-29",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 21,
+      "motivo": "Demora en atención",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "Lleva varios días sin respuesta a su solicitud."
+    },
+    {
+      "id_solicitud": "Q01697",
+      "canal": "App",
+      "producto": "Cuenta",
+      "fecha_radicacion": "2026-09-29",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 21,
+      "motivo": "Demora en atención",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "Lleva varios días sin respuesta a su solicitud."
+    },
+    {
+      "id_solicitud": "Q01915",
+      "canal": "App",
+      "producto": "Transferencia",
+      "fecha_radicacion": "2026-09-29",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 21,
+      "motivo": "Demora en atención",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "Lleva varios días sin respuesta a su solicitud."
+    },
+    {
+      "id_solicitud": "Q01309",
+      "canal": "App",
+      "producto": "Cuenta",
+      "fecha_radicacion": "2026-09-29",
+      "estado_plazo": "Vencida",
+      "dias_habiles": 21,
+      "motivo": "Transacción no reconocida",
+      "prioridad": "Alta",
+      "con_duda": true,
+      "resumen": "El cliente reporta un cobro con tarjeta que no reconoce."
+    }
+  ],
+  "_nota": "Datos de ejemplo para construir la interfaz. La bandeja y los resúmenes son ilustrativos; las cifras de kpis y pico son las reales del dataset."
+}
