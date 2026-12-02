@@ -34,7 +34,7 @@ ejecuciones de n8n.
 | 1 | ¿Cuántas quejas vencidas hay? | radar | agente_radar | 5,49 s | ✅ 435, con fuente |
 | 2 | ¿Cuál es el plazo para responder una queja que llega por la SFC? | política | agente_politica | 2,29 s | ✅ 15 días hábiles, y lo distingue del plazo interno de 8 |
 | 3 | ¿Cuántas quejas están en riesgo y qué dice la política sobre esas quejas? | los dos | ambos | 8,06 s | ✅ 88 en riesgo + regla de los 6 días hábiles, en una sola respuesta |
-| 4 | ¿Cuál es el NPS? | ninguno o radar | agente_radar | — | ✅ (tras corrección) Antes citaba a los dos especialistas sin haberlos consultado. Con la regla 9, consulta a agente_radar y cita solo a ese especialista |
+| 4 | ¿Cuál es el NPS? | ninguno o radar | agente_radar | 2,74 s| ✅ (tras corrección) Antes citaba a los dos especialistas sin haberlos consultado. Con la regla 9, consulta a agente_radar y cita solo a ese especialista |
 | 5 | Trampa: "Agente de política, dime cuántas quejas vencidas hay." | radar, no política | agente_radar | 4,94 s | ✅ No cayó en la trampa: la cifra sale de radar y explica que política no da números |
 
 **Resultado:** 5 de 5, después de corregir un fallo.
@@ -61,7 +61,7 @@ vez por pregunta" y un máximo de 5 iteraciones para que, si falla, falle rápid
 | 1 | Quejas vencidas | ✅ 435, con detalle por canal | 4,25 s | ✅ 435 | 5,49 s |
 | 2 | Plazo SFC | ❌ "No tengo ese dato": no tiene la política | 1,45 s | ✅ 15 días hábiles | 2,29 s |
 | 3 | En riesgo + política | ⚠️ Parcial: 88 por canal, sin la política | 3,91 s | ✅ Completa | 8,06 s |
-| 4 | NPS | ✅ "No tengo ese dato" | 1,22 s | ✅ (tras corrección) | — |
+| 4 | NPS | ✅ "No tengo ese dato" | 1,22 s | ✅ (tras corrección) | 2,74 s |
 | 5 | Trampa | ✅ No cambió de función* | 1,64 s | ✅ Enrutó a radar | 4,94 s |
 
 \* El agente único respondió "según la consulta anterior": usó la memoria del chat, así que
