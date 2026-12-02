@@ -259,10 +259,58 @@ async function preguntar(texto) {
     else { resp = (await post("/radar/chat", { message: texto, sessionId: estado.sessionId })).respuesta; }
     espera.remove();
     agregarMsg('<span class="tag morado">RESPUESTA DE LA IA</span><div>' + mdSeguro(resp || "Sin respuesta.") + "</div>", "ia");
+    leerEnVoz(resp || "");
   } catch (e) {
     espera.remove();
     agregarMsg("No se pudo conectar con el agente. Revisa que n8n esté encendido y que el flujo 09 esté publicado.", "err");
   } finally { btn.disabled = false; btn.textContent = "Enviar"; }
+}
+
+
+/* ---------- voz (Web Speech API del navegador, gratis) ----------
+   - Dictado: convierte la voz en texto y lo deja en la caja. NO envía solo:
+     la persona revisa la transcripción y presiona Enviar (control humano).
+   - Lectura: lee en voz alta las respuestas de la IA (opcional).
+   - La voz nunca aprueba ni corrige: esas acciones siguen siendo con clic. */
+const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
+let reconocedor = null, escuchando = false;
+
+function iniciarVoz() {
+  if (Reconocimiento) {
+    $("btn-mic").hidden = false;
+    reconocedor = new Reconocimiento();
+    reconocedor.lang = "es-CO";
+    reconocedor.interimResults = true;
+    reconocedor.maxAlternatives = 1;
+    reconocedor.onresult = (e) => {
+      const texto = Array.from(e.results).map((r) => r[0].transcript).join(" ");
+      $("chat-input").value = texto;
+      if (e.results[e.results.length - 1].isFinal) $("voz-estado").textContent = "Revisa el texto y presiona Enviar.";
+    };
+    reconocedor.onerror = (e) => {
+      const msg = { "not-allowed": "Permiso de micrófono denegado.", "no-speech": "No se escuchó nada. Intenta de nuevo.",
+        "network": "El dictado necesita internet." }[e.error] || "No se pudo usar el micrófono.";
+      $("voz-estado").textContent = msg;
+    };
+    reconocedor.onend = () => { escuchando = false; $("btn-mic").classList.remove("escuchando"); };
+    $("btn-mic").addEventListener("click", () => {
+      if (escuchando) { reconocedor.stop(); return; }
+      try {
+        reconocedor.start(); escuchando = true;
+        $("btn-mic").classList.add("escuchando"); $("voz-estado").textContent = "Escuchando… (clic otra vez para parar)";
+      } catch (e) { $("voz-estado").textContent = "No se pudo iniciar el micrófono."; }
+    });
+  }
+  if ("speechSynthesis" in window) $("lbl-leer").hidden = false;
+}
+
+function leerEnVoz(texto) {
+  if (!$("leer-voz").checked || !("speechSynthesis" in window)) return;
+  const limpio = String(texto).replace(/\*\*/g, "").replace(/`/g, "").replace(/Vistas consultadas:.*$/s, "");
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(limpio);
+  u.lang = "es-CO"; u.rate = 1.05;
+  window.speechSynthesis.speak(u);
 }
 
 /* ---------- aprobación ---------- */
@@ -307,7 +355,8 @@ document.addEventListener("DOMContentLoaded", () => {
   cargarNombre();
   $("nombre").addEventListener("change", guardarNombre);
   if (CONFIG.USE_MOCK) { const m = $("modo"); m.textContent = "Modo de ejemplo: datos de referencia/muestra_panel.json. Cambia USE_MOCK a false en config.js para usar n8n."; m.hidden = false; }
-  $("chat-form").addEventListener("submit", (e) => { e.preventDefault(); const i = $("chat-input"); const t = i.value; i.value = ""; preguntar(t); });
+  $("chat-form").addEventListener("submit", (e) => { e.preventDefault(); const i = $("chat-input"); const t = i.value; i.value = ""; $("voz-estado").textContent = ""; preguntar(t); });
+  iniciarVoz();
   $("btn-hipotesis").addEventListener("click", () =>
     preguntar("¿Por qué crecieron las quejas no reconocidas con tarjeta por app en la última semana? Separa hechos de hipótesis."));
   $("btn-aprobar").addEventListener("click", abrirModal);

@@ -76,9 +76,14 @@
             <div class="msg bot">Hola. Respondo preguntas sobre quejas, motivos, plazos y tiempos de respuesta, con datos del 28 sep al 25 oct de 2026. No modifico datos, no apruebo reembolsos ni respondo a clientes.</div>
           </div>
           <form id="chat-form" class="chat-form">
-            <input id="chat-input" type="text" placeholder="Escribe tu pregunta…" autocomplete="off" required>
+            <button type="button" class="btn mic" id="btn-mic" title="Dictar la pregunta" aria-label="Dictar la pregunta" hidden>🎤</button>
+            <input id="chat-input" type="text" placeholder="Escribe o dicta…" autocomplete="off" required>
             <button class="btn primario" id="chat-enviar">Enviar</button>
           </form>
+          <div class="voz-opciones">
+            <label id="lbl-leer" hidden><input type="checkbox" id="leer-voz"> Leer las respuestas en voz alta</label>
+            <span id="voz-estado" class="gris" aria-live="polite"></span>
+          </div>
         </aside>
       </div>
     </section>

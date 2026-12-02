@@ -63,7 +63,7 @@ a.btn-link{color:var(--azul)}
 .msg.yo{align-self:flex-end;border:1px solid var(--ink);max-width:85%}
 .msg.err{border:1px solid var(--rojo);color:var(--rojo)}
 .chat-form{display:flex;gap:8px;margin-top:12px}
-.chat-form input{flex:1}
+.chat-form input{flex:1;min-width:0}
 
 .filtros{display:flex;align-items:center;gap:20px;margin-bottom:16px}
 .filtros label{display:flex;gap:6px;align-items:center}
@@ -99,3 +99,8 @@ a.btn-link{color:var(--azul)}
   .chat{position:static;height:520px}
   .decision{grid-template-columns:1fr}
 }
+
+.mic{padding:8px 12px}
+.mic.escuchando{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.voz-opciones{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;flex-wrap:wrap}
+.voz-opciones label{display:flex;gap:6px;align-items:center}
