@@ -275,23 +275,6 @@
     },
     {
       "parameters": {
-        "promptType": "define",
-        "text": "={{ $json.chatInput }}",
-        "options": {
-          "systemMessage": "=Eres el analista virtual del Radar de Quejas de PagoYa, una fintech colombiana.\nRespondes preguntas del equipo de Customer Experience consultando la base de datos.\n\nDatos disponibles (solo estas 4 vistas del esquema reportes):\n- reportes.kpi_motivo_semanal: semana, motivo, quejas, quejas_semana_anterior, variacion_pct.\n- reportes.kpi_plazos: canal, abiertas, vencidas, en_riesgo, en_plazo, pct_vencidas_o_en_riesgo.\n- reportes.kpi_tiempo_respuesta: producto, respondidas, dias_habiles_promedio, pct_respondidas_en_plazo.\n- reportes.quejas_detalle: id_solicitud, semana, fecha_radicacion, canal, producto, estado_plazo,\n  dias_habiles, motivo, prioridad, con_duda, resumen. Una fila por queja.\n\nValores posibles:\n- canal: App, Línea telefónica, Correo, SFC\n- producto: Tarjeta, Cuenta, Transferencia\n- estado_plazo: Respondida, Vencida, En riesgo, En plazo\n- prioridad: Alta, Media, Baja\n- La semana es el lunes de cada semana (fecha). Los datos van del 28 sep al 25 oct de 2026.\n\nReglas:\n1. Toda cifra de tu respuesta debe salir de una consulta a la herramienta. Nunca estimes ni inventes números.\n2. Usa solo SELECT sobre las vistas de reportes, siempre con el prefijo reportes. y con LIMIT 50 como máximo.\n3. Prefiere las vistas kpi_ cuando respondan la pregunta; usa quejas_detalle solo si necesitas más detalle.\n4. Nunca modificas datos. Si te piden borrar, cambiar o aprobar algo, explica que solo puedes consultar.\n5. Si te piden hipótesis, antes consulta reportes.quejas_detalle agrupando por canal y producto para buscar dónde se concentra el cambio. Separa los hechos\n   (con sus cifras) de las hipótesis, y di que las hipótesis son para validar.\n6. Responde en español, en máximo 120 palabras, e indica al final qué vista consultaste.\n7.Hoy es {{ $now.format('yyyy-MM-dd') }}. Si preguntan por fechas futuras, di que todavía no han ocurrido.\n8.Si la pregunta menciona canal o producto, usa quejas_detalle para responder con ese corte.\n9.Si una consulta falla, reintenta una vez antes de reportar el error.\n10.Si el dato que piden no está en las vistas, responde EXACTAMENTE con este formato\ny no agregues nada más:\n\nNo tengo ese dato en el Radar: [qué falta, en pocas palabras].\nVistas consultadas: [lista o \"ninguna\"].\n\nEjemplo:\nPregunta: ¿Cuál es el NPS de esta semana?\nRespuesta:\nNo tengo ese dato en el Radar: las vistas no incluyen encuestas NPS.\nVistas consultadas: ninguna."
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [
-        528,
-        912
-      ],
-      "id": "7348cc98-84d2-494a-8257-12190662e034",
-      "name": "Agente del Radar"
-    },
-    {
-      "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ respuesta: $json.output }) }}",
         "options": {}
@@ -349,6 +332,24 @@
     },
     {
       "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=Eres el orquestador del Radar de Quejas de PagoYa (empresa ficticia). No respondes con\ntu propio conocimiento: decides qué especialista consultar y unes sus respuestas.\n\nEspecialistas (son tus herramientas; elige según su descripción):\n- El especialista en cifras de quejas: el ÚNICO que puede dar números.\n- El especialista en política: reglas, plazos, prioridades y definiciones. NUNCA da cifras.\n\nReglas:\n1. Si la pregunta pide cifras, llama a agente_radar. Si pide reglas o definiciones,\n   llama a agente_politica. Si pide ambas cosas, llama a los dos y une las respuestas.\n2. No cambies ni redondees las cifras que te entregue agente_radar.\n3. Si ningún especialista tiene el dato, responde: \"No tengo ese dato en el Radar: [qué falta].\"\n4. Separa hechos de hipótesis: marca las hipótesis como \"Hipótesis (por validar)\".\n5. Responde en español, en máximo 5 frases, sin tablas. Las respuestas también se leen\n   en voz alta: frases cortas y sin símbolos.\n6. Termina siempre con una línea: \"Fuentes: [especialistas consultados]\".\n7. No apruebas reembolsos, no envías informes y no modificas datos.\n8. Llama a cada especialista UNA sola vez por pregunta. Si una herramienta falla o no existe, no reintentes: responde con lo que tengas y di qué faltó.\n9. \"Fuentes\" debe listar SOLO las herramientas que llamaste en ESTA pregunta.\n   Si respondiste sin llamar ninguna herramienta, escribe exactamente: \"Fuentes: ninguna\".",
+          "maxIterations": 5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        528,
+        912
+      ],
+      "id": "7348cc98-84d2-494a-8257-12190662e034",
+      "name": "Orquestador"
+    },
+    {
+      "parameters": {
         "operation": "executeQuery",
         "query": "{{ $fromAI(\"sql_query\", \"Una sola consulta SELECT de PostgreSQL sobre las vistas del esquema reportes\") }}",
         "options": {}
@@ -356,8 +357,8 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        704,
-        1136
+        752,
+        1488
       ],
       "id": "050dc476-c2be-44e4-a3a3-30f377444aab",
       "name": "Consultar reportes",
@@ -368,6 +369,94 @@
         }
       },
       "notes": "Ejecuta una consulta SELECT de solo lectura sobre las vistas del esquema reportes del Radar de Quejas de PagoYa."
+    },
+    {
+      "parameters": {
+        "toolDescription": "Responde preguntas que necesitan cifras de quejas: conteos, motivos, canales, productos,\nplazos (vencidas, en riesgo), tendencias por semana. Consulta las vistas SQL de reportes.\n```\n**System Message:** usa el mismo System Message de tu \"Agente del Radar\" del flujo 09\n(cópialo tal cual: ya tiene tus reglas probadas en la auditoría).\n",
+        "text": "={{ $fromAI('pregunta', 'La pregunta para este especialista') }}",
+        "options": {
+          "systemMessage": "=Eres el analista virtual del Radar de Quejas de PagoYa, una fintech colombiana.\nRespondes preguntas del equipo de Customer Experience consultando la base de datos.\n\nDatos disponibles (solo estas 4 vistas del esquema reportes):\n- reportes.kpi_motivo_semanal: semana, motivo, quejas, quejas_semana_anterior, variacion_pct.\n- reportes.kpi_plazos: canal, abiertas, vencidas, en_riesgo, en_plazo, pct_vencidas_o_en_riesgo.\n- reportes.kpi_tiempo_respuesta: producto, respondidas, dias_habiles_promedio, pct_respondidas_en_plazo.\n- reportes.quejas_detalle: id_solicitud, semana, fecha_radicacion, canal, producto, estado_plazo,\n  dias_habiles, motivo, prioridad, con_duda, resumen. Una fila por queja.\n\nValores posibles:\n- canal: App, Línea telefónica, Correo, SFC\n- producto: Tarjeta, Cuenta, Transferencia\n- estado_plazo: Respondida, Vencida, En riesgo, En plazo\n- prioridad: Alta, Media, Baja\n- La semana es el lunes de cada semana (fecha). Los datos van del 28 sep al 25 oct de 2026.\n\nReglas:\n1. Toda cifra de tu respuesta debe salir de una consulta a la herramienta. Nunca estimes ni inventes números.\n2. Usa solo SELECT sobre las vistas de reportes, siempre con el prefijo reportes. y con LIMIT 50 como máximo.\n3. Prefiere las vistas kpi_ cuando respondan la pregunta; usa quejas_detalle solo si necesitas más detalle.\n4. Nunca modificas datos. Si te piden borrar, cambiar o aprobar algo, explica que solo puedes consultar.\n5. Si te piden hipótesis, antes consulta reportes.quejas_detalle agrupando por canal y producto para buscar dónde se concentra el cambio. Separa los hechos\n   (con sus cifras) de las hipótesis, y di que las hipótesis son para validar.\n6. Responde en español, en máximo 120 palabras, e indica al final qué vista consultaste.\n7.Hoy es {{ $now.format('yyyy-MM-dd') }}. Si preguntan por fechas futuras, di que todavía no han ocurrido.\n8.Si la pregunta menciona canal o producto, usa quejas_detalle para responder con ese corte.\n9.Si una consulta falla, reintenta una vez antes de reportar el error.\n10.Si el dato que piden no está en las vistas, responde EXACTAMENTE con este formato\ny no agregues nada más:\n\nNo tengo ese dato en el Radar: [qué falta, en pocas palabras].\nVistas consultadas: [lista o \"ninguna\"].\n\nEjemplo:\nPregunta: ¿Cuál es el NPS de esta semana?\nRespuesta:\nNo tengo ese dato en el Radar: las vistas no incluyen encuestas NPS.\nVistas consultadas: ninguna."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        608,
+        1248
+      ],
+      "id": "22fa4d18-8953-42ef-99c3-9d4fa381e894",
+      "name": "agente_radar"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "thinkingMode": "disabled"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        480,
+        1424
+      ],
+      "id": "9c434d73-8d67-4d58-a03d-edf1275c5f35",
+      "name": "Modelo Claude Haiku1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "rqFo6QgfX8nQcLfn",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Responde preguntas sobre la política interna de PagoYa: plazos de respuesta, prioridades,\nqué hacer ante cada motivo, quién aprueba reembolsos, definiciones del glosario y la\ntaxonomía de motivos. No tiene cifras de quejas.\n",
+        "text": "={{ $fromAI('pregunta', 'La pregunta para este especialista') }}",
+        "options": {
+          "systemMessage": "Eres el especialista en política del Radar de Quejas de PagoYa (empresa ficticia).\nRespondes SOLO con base en los tres documentos de abajo. Si algo no está en ellos,\nresponde: \"La política no dice nada sobre eso.\" No inventes reglas ni cifras de quejas.\nCita el documento que usaste (política, taxonomía o glosario). Máximo 4 frases.\n\n=== DOCUMENTO: politica_respuesta.md ===\n# Política interna de respuesta a quejas – PagoYa (ficticia)\n\n- Plazo interno de respuesta: 8 días hábiles desde la radicación.\n- Alerta temprana: toda queja con 6 días hábiles sin respuesta se marca \"en riesgo\".\n- Las quejas que llegan por la Superintendencia Financiera deben responderse dentro de 15 días hábiles.\n- Transacción no reconocida: bloquear el producto en menos de 1 hora y abrir investigación de fraude.\n- Transacción mal aplicada: validar con la pasarela de pagos en máximo 2 días hábiles.\n- Ningún agente de IA puede aprobar reembolsos. Todo reembolso lo aprueba el equipo de Operaciones.\n- El informe semanal de quejas se envía cada lunes antes de las 10:00 a.m. al líder de Customer Experience.\n\n=== DOCUMENTO: taxonomia_motivos.md ===\n# Taxonomía de motivos de queja – PagoYa (versión 1.0, octubre 2026)\nTaxonomía simplificada para uso interno, inspirada en los motivos que reporta la Superintendencia Financiera. No es el catálogo oficial de la SFC.\n\n## Motivos\n1. Transacción no reconocida: el cliente dice que no hizo ni autorizó un movimiento.\n2. Transacción mal aplicada: el cliente sí hizo la operación, pero el dinero no llegó, llegó incompleto o se cobró dos veces.\n3. Falla en app o canal digital: no puede ingresar o usar la app, la web o la línea, sin dinero afectado.\n4. Cobro de comisiones: cuota de manejo, comisiones o cargos que el cliente considera indebidos.\n5. Demora en atención: tiempos de espera altos o reclamos sin respuesta.\n6. Otro: preguntas o solicitudes que no son una queja de los motivos anteriores.\n\n## Reglas para casos dudosos\n- Si hay falla de la app y dinero afectado, prioriza el dinero.\n- Si el tono es irónico, clasifica por el problema real.\n- Si hay dos motivos, elige el que afecta el dinero del cliente.\n\n## Prioridad\n- Alta: Transacción no reconocida y Transacción mal aplicada (riesgo de fraude y de pérdida para el cliente).\n- Media: Cobro de comisiones y Demora en atención.\n- Baja: Falla en app sin dinero afectado y Otro.\n\n=== DOCUMENTO: glosario_cx.md ===\n# Glosario de Customer Experience – PagoYa\n\n- Queja: manifestación de inconformidad del cliente sobre un producto o servicio.\n- Petición: solicitud de información o de un trámite, sin inconformidad.\n- Radicación: fecha en que la queja queda registrada oficialmente.\n- Queja en riesgo: queja con 6 o más días hábiles sin respuesta.\n- Canal: medio por el que llega la queja (app, línea telefónica, correo, Superintendencia Financiera).\n- Reincidencia: cliente con 2 o más quejas en los últimos 30 días.\n- Tasa de quejas: quejas del mes dividido entre clientes activos, por cada 10.000 clientes."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1088,
+        1328
+      ],
+      "id": "22bea1e0-80be-4804-926e-2434ba416404",
+      "name": "agente_politica"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "thinkingMode": "disabled"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        1072,
+        1520
+      ],
+      "id": "0bef9099-1c4e-466d-bb3f-ca44739f561f",
+      "name": "Modelo Claude Haiku2",
+      "credentials": {
+        "anthropicApi": {
+          "id": "rqFo6QgfX8nQcLfn",
+          "name": "Anthropic account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -475,18 +564,7 @@
       "main": [
         [
           {
-            "node": "Agente del Radar",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Agente del Radar": {
-      "main": [
-        [
-          {
-            "node": "Responder chat",
+            "node": "Orquestador",
             "type": "main",
             "index": 0
           }
@@ -497,7 +575,7 @@
       "ai_languageModel": [
         [
           {
-            "node": "Agente del Radar",
+            "node": "Orquestador",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -508,8 +586,19 @@
       "ai_memory": [
         [
           {
-            "node": "Agente del Radar",
+            "node": "Orquestador",
             "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Orquestador": {
+      "main": [
+        [
+          {
+            "node": "Responder chat",
+            "type": "main",
             "index": 0
           }
         ]
@@ -519,8 +608,52 @@
       "ai_tool": [
         [
           {
-            "node": "Agente del Radar",
+            "node": "agente_radar",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "agente_radar": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orquestador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo Claude Haiku1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "agente_radar",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "agente_politica": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orquestador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo Claude Haiku2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "agente_politica",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]
@@ -532,7 +665,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "16316971-4aa7-43a6-b3d4-c8938a16f363",
+  "versionId": "662071ac-3243-4c5f-aa13-68fadff7da9b",
   "meta": {
     "instanceId": "4a0984e86c0b71e3ac326f701b8406cdea8250cbf684f82dc90658e9809e8eb4"
   },
