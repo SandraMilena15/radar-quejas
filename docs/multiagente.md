@@ -73,12 +73,12 @@ esa prueba no fue independiente.
 | Tiempo promedio | **2,49 s** | **4,70 s** (≈1,9 veces más) |
 | Pregunta combinada | 3,9 s, incompleta | 8,1 s, completa |
 
-\** Promedios calculados con las 5 preguntas; en el multiagente se usa la prueba 4 ya corregida (2,74 s).
+Promedios calculados con las 5 preguntas; en el multiagente se usa la prueba 4 ya corregida (2,74 s).
 
 ## 4. Conclusión
 - **Precisión:** el multiagente respondió 5 de 5; el agente único, 3 de 5, porque no tiene
   la política interna.
-- - **Costo:** el multiagente tardó en promedio 4,7 s frente a 2,5 s (≈1,9 veces más), y la pregunta combinada pasó de 3,9 s a 8,1 s.
+- **Costo:** el multiagente tardó en promedio 4,7 s frente a 2,5 s (≈1,9 veces más), y la pregunta combinada pasó de 3,9 s a 8,1 s.
 - **Fallo encontrado:** el orquestador citó especialistas que no consultó; se corrigió con
   una regla y se volvió a probar.
 - **Decisión:** la mejora en precisión viene de **tener la política**, no solo de usar varios
