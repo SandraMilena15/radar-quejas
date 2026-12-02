@@ -45,6 +45,7 @@ que lo vea. [Diccionario de datos](data/diccionario_datos.md)
   - Agente text-to-SQL de solo lectura, con seguridad probada en dos capas
   - Principios de UX para IA y auditoría del Radar ([ver](docs/principios_ux.md))
 - [x] Semana 4: wireframes ([ver](docs/wireframes/sistema_diseno.md)) e interfaz web: panel, bandeja de revisión con corrección auditada y chat con el agente ([capturas](docs/capturas/))
+  - Voz (dictado y lectura) y chat multiagente: orquestador + especialistas de cifras y de política ([ver](docs/multiagente.md))
 - [ ] Semana 4: dashboard y video demo
 
 ## Seguridad del agente
